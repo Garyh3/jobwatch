@@ -29,10 +29,7 @@ def upload_json(client, bucket, key, data):
 def read_json(client, bucket, key):
     """Download s3://bucket/key and return it as Python data."""
 
-    response = client.get_object(
-        Bucket = bucket,
-        Key = key
-    )
+    response = client.get_object(Bucket=bucket, Key=key)
 
     raw_data = response["Body"].read()
     data = json.loads(raw_data)

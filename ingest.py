@@ -13,12 +13,12 @@ SOURCE = "greenhouse"
 def fetch_greenhouse_jobs(board_token):
     """Return the list of job postings on one company's Greenhouse board."""
 
-    url = GREENHOUSE_URL.format(board_token=board_token) #building the URL by putting board_token into GREENHOUSE_URL
-    response = requests.get(url, timeout=10) #send a GET request
-    response.raise_for_status() #call raise_for_status() on the response which either raises and error and stops the script or does nothing
-    data = response.json() #parses the body and turns it into python data 
-    return data["jobs"] #return only the "jobs" list 
- 
+    url = GREENHOUSE_URL.format(board_token=board_token)
+    response = requests.get(url, timeout=10)
+    response.raise_for_status()
+    data = response.json()
+    return data["jobs"]
+
 
 
 def build_raw_key(source, board_token, run_date):
@@ -29,16 +29,15 @@ def build_raw_key(source, board_token, run_date):
     """
 
     return f"raw/{source}/{board_token}/{run_date.isoformat()}.json"
-  
+
 
 
 if __name__ == "__main__":
     s3 = make_client()
     today = date.today()
     for board_token in BOARD_TOKENS:
-        jobs = fetch_greenhouse_jobs(board_token) # fetch the jobs for this board
-        key = build_raw_key(SOURCE, board_token, today) # build the key from SOURCE, board_token and today
-        upload_json(s3, BUCKET, key, jobs) #upload the jobs with upload_json(s3, BUCKET, key, jobs)
-        print(f"{board_token}: {len(jobs)} jobs -> {key}") # print the board token, how many jobs, and the key
+        jobs = fetch_greenhouse_jobs(board_token)
+        key = build_raw_key(SOURCE, board_token, today)
+        upload_json(s3, BUCKET, key, jobs)
+        print(f"{board_token}: {len(jobs)} jobs -> {key}")
 
-       
