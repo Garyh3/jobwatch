@@ -1,11 +1,12 @@
 # jobwatch
 
-**Goal:** collect junior tech job postings in Canada from employers' career pages every day. This is a work in progress.
+**Goal:** collect junior tech job postings in Canada from employers' job boards every day. This is a work in progress.
 
 **What exists so far:**
 
 - `utils.py`: helpers for filtering and summarizing postings (title normalization, remote detection, keyword matching, counts by company).
 - `s3_io.py`: uploads job-posting data as JSON to Amazon S3 with boto3 and reads it back.
+- `ingest.py`: pulls job postings from the public Greenhouse job-board API (`requests`) for a list of companies and saves the raw JSON to S3 under date-partitioned keys: `raw/greenhouse/<board_token>/<YYYY-MM-DD>.json`.
 
 ## How to run
 
@@ -33,7 +34,9 @@ Keys are stored in `~/.aws`. The IAM user needs only `s3:ListBucket` on the buck
 
 ```bash
 python s3_io.py      # uploads two sample postings to S3, reads them back, prints "Match: True"
+python ingest.py     # fetches today's postings for each board in BOARD_TOKENS and saves them to S3
 python -m pytest -v  # runs all tests
 ```
 
-`test_s3_io.py` is an integration test: it writes to the real bucket (key `test/roundtrip.json`) and needs the `jobwatch` profile. `test_utils.py` runs offline.
+`test_s3_io.py` is an integration test: it writes to the real bucket (key `test/roundtrip.json`) and needs the `jobwatch` profile. `test_utils.py` and `test_ingest.py` run offline.
+
